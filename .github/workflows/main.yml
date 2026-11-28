@@ -1,0 +1,34 @@
+name: Build VoxTune AI VST3 (Windows x64)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar CMake (Visual Studio 2022 x64)
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Compilar VST3 e Standalone (Release)
+        run: cmake --build build --config Release --target VoxTuneAI_VST3 VoxTuneAI_Standalone --parallel
+
+      - name: Empacotar VST3 pronto para Reaper
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item -Recurse -Force "build/VoxTuneAI_artefacts/Release/VST3/VoxTune AI.vst3" "dist/VoxTune AI.vst3"
+          if (Test-Path "build/VoxTuneAI_artefacts/Release/Standalone/VoxTune AI.exe") {
+            Copy-Item -Force "build/VoxTuneAI_artefacts/Release/Standalone/VoxTune AI.exe" "dist/VoxTune AI.exe"
+          }
+
+      - name: Publicar Artifact para Download
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoxTuneAI-Windows-x64-VST3
+          path: dist/
