@@ -12,10 +12,10 @@ jobs:
       - name: Baixar codigo
         uses: actions/checkout@v4
 
-      - name: Configurar CMake (Visual Studio 2022 x64)
-        run: run: cmake -B build -A x64
+      - name: Configurar CMake
+        run: cmake -B build -A x64
 
-      - name: Compilar VST3 e Standalone (Release)
+      - name: Compilar VST3 e Standalone
         run: cmake --build build --config Release --target VoxTuneAI_VST3 VoxTuneAI_Standalone --parallel
 
       - name: Empacotar VST3 pronto para Reaper
